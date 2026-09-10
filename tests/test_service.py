@@ -33,7 +33,7 @@ class ServiceTests(unittest.TestCase):
                     "GMP amount: ₹40",
                     "GMP percentage: 40%",
                     "IPO closing date: 11-Sep-2026",
-                    "Retail Individual Investor subscription: 3.75x",
+                    "RIII subscription: 3.75x",
                     "IPO allotment chance: 26.67%",
                 )
             ),

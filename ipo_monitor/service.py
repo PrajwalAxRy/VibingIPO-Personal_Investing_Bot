@@ -98,7 +98,7 @@ def format_alert(alert: AlertRecord) -> str:
             f"GMP amount: {alert.gmp_amount_text}",
             f"GMP percentage: {_decimal_text(alert.gmp_percentage)}%",
             f"IPO closing date: {alert.closing_date:%d-%b-%Y}",
-            f"Retail Individual Investor subscription: {_decimal_text(alert.retail_times)}x",
+            f"RIII subscription: {_decimal_text(alert.retail_times)}x",
             f"IPO allotment chance: {_decimal_text(alert.allotment_percentage)}%",
         )
     )
