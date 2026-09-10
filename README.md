@@ -16,6 +16,7 @@ Company matching is exact after a small, fixed normalization of punctuation and 
 - `ipo_monitor/`: fetch, parser, matching, formatting, and Telegram modules.
 - `tests/fixtures/`: saved offline source fixtures with no credentials or personal data.
 - `tests/`: deterministic parser, matching, formatting, and application tests.
+- `scripts/windows/`: optional DPAPI-based local Telegram setup and send helpers.
 - `.github/workflows/ipo-monitor.yml`: scheduled and manually dispatchable cloud job.
 
 ## Deploy on GitHub
@@ -46,6 +47,12 @@ python -m ipo_monitor
 ```
 
 The manual GitHub workflow uses the same tests, live source checks, strict validation, and encrypted secrets as the schedule.
+
+### Optional Windows local helper
+
+For local development only, `scripts/windows/setup-telegram.ps1` prompts for a bot token without displaying it, finds the latest private bot chat, tests delivery, and writes `scripts/windows/telegram-config.json`. The token in that file is protected with Windows DPAPI for the current Windows user. The generated file still contains destination metadata, is intentionally ignored by Git, and must never be copied to GitHub.
+
+Use `scripts/windows/send-telegram-alert.ps1 -Message "test"` to send through that local configuration. These helpers are separate from the cloud monitor: GitHub-hosted runners cannot decrypt a Windows DPAPI file and instead receive `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` through Actions encrypted repository secrets.
 
 ## Expected Telegram behavior
 

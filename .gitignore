@@ -18,6 +18,8 @@ dist/
 
 # Local credentials and configuration
 telegram-config.json
+# Generated beside scripts/windows/setup-telegram.ps1; DPAPI-bound to its creator.
+scripts/windows/telegram-config.json
 *.secrets.json
 *.local.json
 
