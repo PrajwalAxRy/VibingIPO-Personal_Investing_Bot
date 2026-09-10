@@ -81,7 +81,11 @@ def run(now: datetime | None = None) -> int:
             )
             subscription_records.extend(parse_chittorgarh_api(api_body))
 
-        alerts = build_alert_records(gmp_records, subscription_records)
+        alerts = build_alert_records(
+            gmp_records,
+            subscription_records,
+            checked_at.date(),
+        )
     except (SourceUnavailableError, SourceLayoutError, DataMatchError) as exc:
         send_telegram_message(token, chat_id, format_diagnostic(exc, checked_at))
         raise

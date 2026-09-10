@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -21,6 +23,7 @@ class ServiceTests(unittest.TestCase):
         alerts = build_alert_records(
             parse_ipo_watch(fixture("ipowatch_success.html")),
             parse_chittorgarh_api(fixture("chittorgarh_success.json")),
+            datetime(2026, 9, 11).date(),
         )
         self.assertEqual(1, len(alerts))
         checked = datetime(2026, 9, 11, 15, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
@@ -33,6 +36,7 @@ class ServiceTests(unittest.TestCase):
                     "GMP percentage: 40%",
                     "IPO closing date: 11-Sep-2026",
                     "Retail Individual Investor subscription: 3.75x",
+                    "IPO allotment chance: 26.67%",
                     "Sources: IPO Watch; Chittorgarh",
                     "Check time: 11-Sep-2026 15:00 IST",
                 )
@@ -47,16 +51,35 @@ class ServiceTests(unittest.TestCase):
             build_alert_records(
                 parse_ipo_watch(fixture("ipowatch_success.html")),
                 parse_chittorgarh_api(fixture("chittorgarh_unmatched.json")),
+                datetime(2026, 9, 11).date(),
             )
 
     def test_no_qualifying_ipos_produces_no_alerts(self) -> None:
         alerts = build_alert_records(
             parse_ipo_watch(fixture("ipowatch_no_qualifying.html")),
             parse_chittorgarh_api(fixture("chittorgarh_success.json")),
+            datetime(2026, 9, 11).date(),
         )
         self.assertEqual([], alerts)
+
+    def test_qualifying_ipo_not_closing_today_produces_no_alert(self) -> None:
+        alerts = build_alert_records(
+            parse_ipo_watch(fixture("ipowatch_success.html")),
+            parse_chittorgarh_api(fixture("chittorgarh_success.json")),
+            datetime(2026, 9, 12).date(),
+        )
+        self.assertEqual([], alerts)
+
+    def test_zero_subscription_fails_instead_of_dividing(self) -> None:
+        subscriptions = parse_chittorgarh_api(fixture("chittorgarh_success.json"))
+        subscriptions[0] = replace(subscriptions[0], retail_times=Decimal("0"))
+        with self.assertRaisesRegex(DataMatchError, "zero retail subscription"):
+            build_alert_records(
+                parse_ipo_watch(fixture("ipowatch_success.html")),
+                subscriptions,
+                datetime(2026, 9, 11).date(),
+            )
 
 
 if __name__ == "__main__":
     unittest.main()
-

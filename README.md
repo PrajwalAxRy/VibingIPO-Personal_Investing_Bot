@@ -2,7 +2,7 @@
 
 > Investing in IPOs using vibes, GMP, and just enough retail data to call it research.
 
-VibingIPO is a focused Telegram alert service for Indian IPO watchers. Every weekday at 3:00 PM India time, it checks whether any currently open IPO combines strong grey-market sentiment with live retail demand. You get a compact alert when something clears the rule—and silence when nothing does.
+VibingIPO is a focused Telegram alert service for Indian IPO watchers. Every weekday at 3:00 PM India time, it checks whether any IPO closing that day combines strong grey-market sentiment with live retail demand. You get a compact alert when something clears the rule—and silence when nothing does.
 
 ## Why it exists
 
@@ -18,16 +18,17 @@ The goal is not to predict listings or make investment decisions for you. It is 
 1. GitHub Actions starts the monitor every weekday at the configured time.
 2. The monitor fetches the live GMP tables from IPO Watch and the mainboard and SME subscription data behind Chittorgarh's report.
 3. Both sources are checked against explicit schemas before any value is trusted.
-4. The monitor keeps only IPO Watch rows whose status is `Open` and whose GMP is above 25%.
+4. The monitor keeps only IPO Watch rows whose status is `Open`, whose GMP is above 25%, and whose verified closing date is that day.
 5. Each match is joined to one Chittorgarh row using deterministic company-name normalization, then its closing date is cross-checked.
 6. Valid matches are formatted and sent through the Telegram Bot API. If there are no matches, the run stays quiet.
 
 ## What gets an alert
 
-An IPO must satisfy both rules:
+An IPO must satisfy all three rules:
 
 1. Its IPO Watch status is exactly **Open**.
 2. Its GMP percentage is **strictly above 25%**.
+3. Its verified IPO closing date is **today in Asia/Kolkata**.
 
 For every match, the Telegram alert contains only:
 
@@ -36,6 +37,7 @@ For every match, the Telegram alert contains only:
 - GMP percentage
 - Closing date
 - Retail subscription in times
+- IPO allotment chance percentage, calculated as `100 ÷ retail subscription`
 - Source names
 - Check time
 

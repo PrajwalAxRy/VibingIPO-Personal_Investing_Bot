@@ -27,4 +27,4 @@ class AlertRecord:
     gmp_percentage: Decimal
     closing_date: date
     retail_times: Decimal
-
+    allotment_percentage: Decimal

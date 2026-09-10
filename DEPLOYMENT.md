@@ -47,7 +47,7 @@ Use `scripts/windows/send-telegram-alert.ps1 -Message "test"` to send through th
 
 ## Expected Telegram behavior
 
-- **Qualifying IPO(s):** one message per IPO with the requested market fields and source/check metadata.
+- **Qualifying IPO(s):** one message per IPO closing that day, including the requested market fields, `100 ÷ retail subscription` allotment percentage, and source/check metadata.
 - **No qualifying IPO:** no Telegram message; the Actions log reports zero alerts.
 - **Source unavailable/blocked:** one diagnostic naming IPO Watch or Chittorgarh; the job exits nonzero.
 - **Schema/layout change:** one diagnostic naming the source and stating that manual maintenance is required; the job exits nonzero.
@@ -69,4 +69,3 @@ Use `scripts/windows/send-telegram-alert.ps1 -Message "test"` to send through th
 - **Telegram API error**: confirm the bot is allowed to message the destination and that the token/chat ID secrets are current.
 - **Scheduled run absent or late**: confirm Actions is enabled on the default branch. GitHub cron timing is best-effort.
 - **Duplicate Telegram alerts**: ensure no second scheduler or legacy automation is running the same monitor alongside this workflow.
-
