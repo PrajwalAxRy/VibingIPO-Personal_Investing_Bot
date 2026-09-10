@@ -3,15 +3,14 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ipo-telegram-monitor"
+name = "vibing-ipo"
 version = "1.0.0"
-description = "Deterministic IPO GMP and retail-subscription Telegram monitor"
+description = "Investing in IPOs using vibes, GMP, and just enough retail data to call it research."
 requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
-ipo-telegram-monitor = "ipo_monitor.__main__:main"
+vibing-ipo = "ipo_monitor.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["ipo_monitor*"]
-

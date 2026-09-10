@@ -1,2 +1,1 @@
-"""IPO Telegram monitor."""
-
+"""Vibing IPO Telegram monitor."""

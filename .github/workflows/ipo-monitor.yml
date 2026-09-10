@@ -1,4 +1,4 @@
-name: IPO Telegram monitor
+name: Vibing IPO
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ipo-telegram-monitor
+  group: vibing-ipo
   cancel-in-progress: false
 
 jobs:

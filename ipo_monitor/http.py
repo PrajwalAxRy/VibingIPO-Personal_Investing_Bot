@@ -7,7 +7,7 @@ import urllib.request
 
 from .errors import SourceUnavailableError, TelegramError
 
-USER_AGENT = "IPO-Telegram-Monitor/1.0 (+GitHub-Actions)"
+USER_AGENT = "Vibing-IPO/1.0 (+GitHub-Actions)"
 MAX_SOURCE_BYTES = 5_000_000
 
 
