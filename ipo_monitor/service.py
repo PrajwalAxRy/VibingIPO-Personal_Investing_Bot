@@ -91,7 +91,7 @@ def _decimal_text(value: Decimal) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def format_alert(alert: AlertRecord, checked_at: datetime) -> str:
+def format_alert(alert: AlertRecord) -> str:
     return "\n".join(
         (
             f"IPO name: {alert.name}",
@@ -100,8 +100,6 @@ def format_alert(alert: AlertRecord, checked_at: datetime) -> str:
             f"IPO closing date: {alert.closing_date:%d-%b-%Y}",
             f"Retail Individual Investor subscription: {_decimal_text(alert.retail_times)}x",
             f"IPO allotment chance: {_decimal_text(alert.allotment_percentage)}%",
-            "Sources: IPO Watch; Chittorgarh",
-            f"Check time: {checked_at:%d-%b-%Y %H:%M} IST",
         )
     )
 

@@ -38,8 +38,6 @@ For every match, the Telegram alert contains only:
 - Closing date
 - Retail subscription in times
 - IPO allotment chance percentage, calculated as `100 ÷ retail subscription`
-- Source names
-- Check time
 
 No qualifying IPO means no message.
 

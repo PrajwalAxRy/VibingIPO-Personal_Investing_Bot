@@ -91,5 +91,5 @@ def run(now: datetime | None = None) -> int:
         raise
 
     for alert in alerts:
-        send_telegram_message(token, chat_id, format_alert(alert, checked_at))
+        send_telegram_message(token, chat_id, format_alert(alert))
     return len(alerts)

@@ -5,7 +5,6 @@ from dataclasses import replace
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from ipo_monitor.errors import DataMatchError
 from ipo_monitor.parsers import parse_chittorgarh_api, parse_ipo_watch
@@ -26,8 +25,7 @@ class ServiceTests(unittest.TestCase):
             datetime(2026, 9, 11).date(),
         )
         self.assertEqual(1, len(alerts))
-        checked = datetime(2026, 9, 11, 15, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
-        message = format_alert(alerts[0], checked)
+        message = format_alert(alerts[0])
         self.assertEqual(
             "\n".join(
                 (
@@ -37,8 +35,6 @@ class ServiceTests(unittest.TestCase):
                     "IPO closing date: 11-Sep-2026",
                     "Retail Individual Investor subscription: 3.75x",
                     "IPO allotment chance: 26.67%",
-                    "Sources: IPO Watch; Chittorgarh",
-                    "Check time: 11-Sep-2026 15:00 IST",
                 )
             ),
             message,

@@ -47,7 +47,7 @@ Use `scripts/windows/send-telegram-alert.ps1 -Message "test"` to send through th
 
 ## Expected Telegram behavior
 
-- **Qualifying IPO(s):** one message per IPO closing that day, including the requested market fields, `100 ÷ retail subscription` allotment percentage, and source/check metadata.
+- **Qualifying IPO(s):** one message per IPO closing that day, including the requested market fields and `100 ÷ retail subscription` allotment percentage.
 - **No qualifying IPO:** no Telegram message; the Actions log reports zero alerts.
 - **Source unavailable/blocked:** one diagnostic naming IPO Watch or Chittorgarh; the job exits nonzero.
 - **Schema/layout change:** one diagnostic naming the source and stating that manual maintenance is required; the job exits nonzero.
