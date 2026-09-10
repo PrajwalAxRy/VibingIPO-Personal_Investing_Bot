@@ -1,0 +1,2 @@
+"""IPO Telegram monitor."""
+

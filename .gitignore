@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Environments and packaging output
+.env
+.env.*
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Local credentials and configuration
+telegram-config.json
+*.secrets.json
+*.local.json
+
+# Codex/local generated output
+work/
+outputs/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
