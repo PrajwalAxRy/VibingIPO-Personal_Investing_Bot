@@ -19,7 +19,7 @@ This guide covers the repository structure, self-hosting, testing, GitHub Action
 3. In **Actions**, enable workflows if prompted.
 4. Open **Actions → VibingIPO-Personal_Investing_Bot → Run workflow → Run workflow** for the first cloud test.
 
-The workflow uses a free-tier-compatible `ubuntu-latest` runner and cron `30 9 * * 1-5` (09:30 UTC = 15:00 Asia/Kolkata, Monday-Friday). GitHub schedules can start late under load; alerts contain the actual check time.
+The workflow uses a free-tier-compatible `ubuntu-latest` runner and cron `30 9 * * 1-5` (09:30 UTC = 15:00 Asia/Kolkata, Monday-Friday). GitHub schedules can start late under load.
 
 ## Test locally
 
@@ -47,7 +47,8 @@ Use `scripts/windows/send-telegram-alert.ps1 -Message "test"` to send through th
 
 ## Expected Telegram behavior
 
-- **Qualifying IPO(s):** one message per IPO closing that day, including the requested market fields and `100 ÷ retail subscription` allotment percentage.
+- **Qualifying IPO(s):** one message per IPO closing that day with IPO name, GMP percentage, IPO closing date, RII subscription, and the `100 ÷ retail subscription` IPO allotment chance.
+- **Normal alert exclusions:** GMP amount, source names, and check time are intentionally omitted.
 - **No qualifying IPO:** no Telegram message; the Actions log reports zero alerts.
 - **Source unavailable/blocked:** one diagnostic naming IPO Watch or Chittorgarh; the job exits nonzero.
 - **Schema/layout change:** one diagnostic naming the source and stating that manual maintenance is required; the job exits nonzero.

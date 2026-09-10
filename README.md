@@ -34,9 +34,11 @@ For every match, the Telegram alert contains only:
 
 - IPO name
 - GMP percentage
-- Closing date
-- Retail subscription in times
+- IPO closing date
+- RII subscription in times
 - IPO allotment chance percentage, calculated as `100 ÷ retail subscription`
+
+Normal alerts do not include the GMP amount, source names, or check time.
 
 No qualifying IPO means no message.
 
