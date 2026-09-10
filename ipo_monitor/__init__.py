@@ -1,1 +1,1 @@
-"""Vibing IPO Telegram monitor."""
+"""VibingIPO personal investing Telegram monitor."""

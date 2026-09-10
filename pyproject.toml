@@ -3,14 +3,14 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vibing-ipo"
+name = "VibingIPO-Personal_Investing_Bot"
 version = "1.0.0"
 description = "Investing in IPOs using vibes, GMP, and just enough retail data to call it research."
 requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
-vibing-ipo = "ipo_monitor.__main__:main"
+vibingipo = "ipo_monitor.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["ipo_monitor*"]

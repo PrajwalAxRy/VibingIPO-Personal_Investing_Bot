@@ -1,4 +1,4 @@
-# Vibing IPO
+# VibingIPO-Personal_Investing_Bot
 
 > Investing in IPOs using vibes, GMP, and just enough retail data to call it research.
 
@@ -28,7 +28,7 @@ Company matching is exact after a small, fixed normalization of punctuation and 
    - `TELEGRAM_BOT_TOKEN`: token issued by BotFather.
    - `TELEGRAM_CHAT_ID`: destination user, group, or channel ID.
 3. In **Actions**, enable workflows if prompted.
-4. Open **Actions → Vibing IPO → Run workflow → Run workflow** for the first cloud test.
+4. Open **Actions → VibingIPO-Personal_Investing_Bot → Run workflow → Run workflow** for the first cloud test.
 
 The workflow uses a free-tier-compatible `ubuntu-latest` runner and cron `30 9 * * 1-5` (09:30 UTC = 15:00 Asia/Kolkata, Monday-Friday). GitHub schedules can start late under load; alerts contain the actual check time.
 

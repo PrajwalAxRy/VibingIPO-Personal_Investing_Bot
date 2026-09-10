@@ -1,4 +1,4 @@
-name: Vibing IPO
+name: VibingIPO-Personal_Investing_Bot
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: vibing-ipo
+  group: vibingipo-personal-investing-bot
   cancel-in-progress: false
 
 jobs:
