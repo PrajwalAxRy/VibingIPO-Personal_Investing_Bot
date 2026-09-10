@@ -32,7 +32,7 @@ class ServiceTests(unittest.TestCase):
                     "IPO name: Alpha Systems",
                     "GMP percentage: 40%",
                     "IPO closing date: 11-Sep-2026",
-                    "RIII subscription: 3.75x",
+                    "RII subscription: 3.75x",
                     "IPO allotment chance: 26.67%",
                 )
             ),
