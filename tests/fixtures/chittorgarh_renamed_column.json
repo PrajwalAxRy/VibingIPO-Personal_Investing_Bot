@@ -1,0 +1,31 @@
+{
+  "msg": 1,
+  "reportTableData": [
+    {
+      "~id": 101,
+      "Company": "<a href=\"/ipo/alpha-systems-ipo/101/\">Alpha Systems Ltd.</a>",
+      "~URLRewrite_Folder_Name": "alpha-systems-ipo",
+      "Closing Date": "11-Sep-2026",
+      "Issue Amount (Rs.cr.)": "100.00",
+      "QIB (x)": 2.5,
+      "sNII (x)": 1.1,
+      "bNII (x)": 1.2,
+      "NII (x)": 1.15,
+      "Retail Individual (x)": 3.75,
+      "Employee (x)": "",
+      "Shareholder (x)": "",
+      "Others (x)": "",
+      "Total (x)": 2.4,
+      "Applications": "12,345",
+      "~Issue_Close_Date": "2026-09-11",
+      "~Issue_Open_Date": "2026-09-09",
+      "~Highlight_Row": "color-green",
+      "~isin": "",
+      "~bse_script_code": "",
+      "~nse_symbol": "",
+      "Subscription as on": "10-Sep-2026 17:08",
+      "~issue_open_date_plan": "2026-09-09"
+    }
+  ]
+}
+
