@@ -8,7 +8,7 @@ VibingIPO is a focused Telegram alert service for Indian IPO watchers. Every wee
 
 IPO data is scattered across sites, changes during the day, and is easy to overread. VibingIPO brings two signals into one consistent message:
 
-- **GMP percentage and amount** from IPO Watch.
+- **GMP percentage** from IPO Watch.
 - **RIII subscription** from Chittorgarh.
 
 The goal is not to predict listings or make investment decisions for you. It is to remove repetitive checking and give you a clean starting point for your own research.
@@ -33,7 +33,6 @@ An IPO must satisfy all three rules:
 For every match, the Telegram alert contains only:
 
 - IPO name
-- GMP amount
 - GMP percentage
 - Closing date
 - Retail subscription in times

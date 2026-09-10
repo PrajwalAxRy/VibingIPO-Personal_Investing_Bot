@@ -95,7 +95,6 @@ def format_alert(alert: AlertRecord) -> str:
     return "\n".join(
         (
             f"IPO name: {alert.name}",
-            f"GMP amount: {alert.gmp_amount_text}",
             f"GMP percentage: {_decimal_text(alert.gmp_percentage)}%",
             f"IPO closing date: {alert.closing_date:%d-%b-%Y}",
             f"RIII subscription: {_decimal_text(alert.retail_times)}x",

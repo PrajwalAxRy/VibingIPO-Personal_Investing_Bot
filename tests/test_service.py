@@ -30,7 +30,6 @@ class ServiceTests(unittest.TestCase):
             "\n".join(
                 (
                     "IPO name: Alpha Systems",
-                    "GMP amount: ₹40",
                     "GMP percentage: 40%",
                     "IPO closing date: 11-Sep-2026",
                     "RIII subscription: 3.75x",
