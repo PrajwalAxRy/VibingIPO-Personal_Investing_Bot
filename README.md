@@ -2,81 +2,82 @@
 
 > Investing in IPOs using vibes, GMP, and just enough retail data to call it research.
 
-A deterministic, standard-library-only Python monitor scheduled for **3:00 PM Asia/Kolkata every weekday**. It checks:
+VibingIPO is a focused Telegram alert service for Indian IPO watchers. Every weekday at 3:00 PM India time, it checks whether any currently open IPO combines strong grey-market sentiment with live retail demand. You get a compact alert when something clears the rule—and silence when nothing does.
 
-- [IPO Watch live GMP](https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/) for IPOs whose status is exactly `Open` and GMP is strictly greater than 25%.
-- [Chittorgarh live subscription report](https://www.chittorgarh.com/report/ipo-subscription-status-live-bidding-data-bse-nse/21/) for Retail Individual Investor subscription in times.
+## Why it exists
 
-Each qualifying IPO is sent as a separate Telegram message containing only its name, GMP amount, GMP percentage, closing date, RII subscription, source names, and check time. If nothing qualifies, it sends nothing.
+IPO data is scattered across sites, changes during the day, and is easy to overread. VibingIPO brings two signals into one consistent message:
 
-The monitor deliberately fails closed. Anti-bot/unavailable responses produce a Telegram diagnostic naming the source. Missing, renamed, added, reordered, duplicated, or structurally changed required columns produce a maintenance diagnostic. Missing, ambiguous, or date-inconsistent cross-source matches also produce a diagnostic, and no normal market alert is sent.
+- **GMP percentage and amount** from IPO Watch.
+- **Retail Individual Investor subscription** from Chittorgarh.
 
-Company matching is exact after a small, fixed normalization of punctuation and legal suffixes such as `Ltd.` and `India`; it never uses fuzzy matching or guesses.
+The goal is not to predict listings or make investment decisions for you. It is to remove repetitive checking and give you a clean starting point for your own research.
 
-## Repository layout
+## How it works
 
-- `ipo_monitor/`: fetch, parser, matching, formatting, and Telegram modules.
-- `tests/fixtures/`: saved offline source fixtures with no credentials or personal data.
-- `tests/`: deterministic parser, matching, formatting, and application tests.
-- `scripts/windows/`: optional DPAPI-based local Telegram setup and send helpers.
-- `.github/workflows/ipo-monitor.yml`: scheduled and manually dispatchable cloud job.
+1. GitHub Actions starts the monitor every weekday at the configured time.
+2. The monitor fetches the live GMP tables from IPO Watch and the mainboard and SME subscription data behind Chittorgarh's report.
+3. Both sources are checked against explicit schemas before any value is trusted.
+4. The monitor keeps only IPO Watch rows whose status is `Open` and whose GMP is above 25%.
+5. Each match is joined to one Chittorgarh row using deterministic company-name normalization, then its closing date is cross-checked.
+6. Valid matches are formatted and sent through the Telegram Bot API. If there are no matches, the run stays quiet.
 
-## Deploy on GitHub
+## What gets an alert
 
-1. Create a private GitHub repository and push this project to its `main` branch.
-2. In **Settings → Secrets and variables → Actions → New repository secret**, add:
-   - `TELEGRAM_BOT_TOKEN`: token issued by BotFather.
-   - `TELEGRAM_CHAT_ID`: destination user, group, or channel ID.
-3. In **Actions**, enable workflows if prompted.
-4. Open **Actions → VibingIPO-Personal_Investing_Bot → Run workflow → Run workflow** for the first cloud test.
+An IPO must satisfy both rules:
 
-The workflow uses a free-tier-compatible `ubuntu-latest` runner and cron `30 9 * * 1-5` (09:30 UTC = 15:00 Asia/Kolkata, Monday-Friday). GitHub schedules can start late under load; alerts contain the actual check time.
+1. Its IPO Watch status is exactly **Open**.
+2. Its GMP percentage is **strictly above 25%**.
 
-## Test locally
+For every match, the Telegram alert contains only:
 
-Run the deterministic fixture suite locally (no network or Telegram access):
+- IPO name
+- GMP amount
+- GMP percentage
+- Closing date
+- Retail subscription in times
+- Source names
+- Check time
 
-```powershell
-python -m unittest discover -s tests -v
-```
+No qualifying IPO means no message.
 
-For an authorized real check, set temporary environment variables in the current shell and run:
+## How to receive the alerts
 
-```powershell
-$env:TELEGRAM_BOT_TOKEN = "your-token"
-$env:TELEGRAM_CHAT_ID = "your-chat-id"
-python -m ipo_monitor
-```
+### Use the owner-hosted feed
 
-The manual GitHub workflow uses the same tests, live source checks, strict validation, and encrypted secrets as the schedule.
+The current hosted instance posts to a private, owner-configured Telegram destination. If the owner gives you access to that chat or channel, there is nothing to install, no GitHub account is required, and you never need the bot token. Alerts arrive automatically on qualifying weekdays.
 
-### Optional Windows local helper
+The bot is currently **not** an interactive public bot: sending `/start` does not self-register a new recipient, and it does not answer on-demand IPO queries. Public self-service access would require a shared Telegram channel or an additional subscriber/on-demand bot service.
 
-For local development only, `scripts/windows/setup-telegram.ps1` prompts for a bot token without displaying it, finds the latest private bot chat, tests delivery, and writes `scripts/windows/telegram-config.json`. The token in that file is protected with Windows DPAPI for the current Windows user. The generated file still contains destination metadata, is intentionally ignored by Git, and must never be copied to GitHub.
+### Run your own copy
 
-Use `scripts/windows/send-telegram-alert.ps1 -Message "test"` to send through that local configuration. These helpers are separate from the cloud monitor: GitHub-hosted runners cannot decrypt a Windows DPAPI file and instead receive `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` through Actions encrypted repository secrets.
+If you want your own private destination and schedule:
 
-## Expected Telegram behavior
+1. Fork or clone this repository.
+2. Create a Telegram bot with BotFather and start a chat with it.
+3. Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub Actions repository secrets.
+4. Open **Actions → VibingIPO-Personal_Investing_Bot → Run workflow**.
+5. Confirm the run succeeds and the test alert behavior matches your expectation.
 
-- **Qualifying IPO(s):** one message per IPO with the seven requested lines.
-- **No qualifying IPO:** no Telegram message; the Actions log reports zero alerts.
-- **Source unavailable/blocked:** one diagnostic naming IPO Watch or Chittorgarh; the job exits nonzero.
-- **Schema/layout change:** one diagnostic naming the source and stating that manual maintenance is required; the job exits nonzero.
-- **Unmatched/ambiguous subscription data:** one diagnostic; no partial normal alerts are sent; the job exits nonzero.
+The included schedule then runs automatically at 3:00 PM Asia/Kolkata, Monday through Friday.
 
-## Security
+For complete setup commands, local Windows helpers, security guidance, testing, and troubleshooting, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
-- Never commit a bot token, chat ID, `.env`, `telegram-config.json`, local encrypted credential file, logs, or generated output. The `.gitignore` excludes these common paths.
-- Store production values only as GitHub Actions encrypted repository secrets.
-- The Telegram client does not print its token or include the token-bearing request URL in errors.
-- Keep the repository private unless you intentionally review it for public release. Rotate the bot token immediately if it is ever exposed.
+## Designed to fail safely
 
-## Troubleshooting
+Market alerts are never assembled from partial or guessed data. The monitor sends a diagnostic instead of a normal alert when:
 
-- **`Missing required environment variable(s)`**: create both Actions secret names exactly as shown above, then rerun the workflow.
-- **Source unavailable/blocked**: inspect the named source manually. HTTP failures and anti-bot pages are never treated as market data.
-- **Columns/layout changed**: update the explicit contracts and saved fixtures only after manually verifying the source; the parser intentionally does not self-heal.
-- **Unmatched subscription row**: compare the IPO names and closing dates on both sites before changing normalization rules.
-- **Telegram API error**: confirm the bot is allowed to message the destination and that the token/chat ID secrets are current.
-- **Scheduled run absent or late**: confirm Actions is enabled on the default branch. GitHub cron timing is best-effort.
-- **Duplicate Telegram alerts**: ensure no second scheduler or legacy automation is running the same monitor alongside this workflow.
+- either source is unavailable or blocked;
+- a required source column or layout changes;
+- a qualifying IPO cannot be matched uniquely across both sources; or
+- the two sources disagree on its closing date.
+
+The parsers use explicit schemas and deterministic tests with saved fixtures. They do not silently infer renamed columns or fuzzy-match uncertain data.
+
+## Data sources and timing
+
+- [IPO Watch live GMP](https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/)
+- [Chittorgarh live subscription report](https://www.chittorgarh.com/report/ipo-subscription-status-live-bidding-data-bse-nse/21/)
+- Schedule: weekdays at **3:00 PM Asia/Kolkata**
+
+GMP is unofficial, unregulated, and can change quickly. This project is an information monitor, not investment advice or an automated trading system.
