@@ -103,6 +103,10 @@ def format_alert(alert: AlertRecord) -> str:
     )
 
 
+def format_no_qualifying() -> str:
+    return "No qualifying IPOs today."
+
+
 def format_diagnostic(error: Exception, checked_at: datetime) -> str:
     return "\n".join(
         (

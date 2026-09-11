@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ipo_monitor.errors import DataMatchError
 from ipo_monitor.parsers import parse_chittorgarh_api, parse_ipo_watch
-from ipo_monitor.service import build_alert_records, format_alert
+from ipo_monitor.service import build_alert_records, format_alert, format_no_qualifying
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -56,6 +56,13 @@ class ServiceTests(unittest.TestCase):
             datetime(2026, 9, 11).date(),
         )
         self.assertEqual([], alerts)
+
+    def test_no_qualifying_message_is_explicit_and_has_no_check_metadata(self) -> None:
+        message = format_no_qualifying()
+
+        self.assertEqual("No qualifying IPOs today.", message)
+        self.assertNotIn("source", message.lower())
+        self.assertNotIn("check time", message.lower())
 
     def test_qualifying_ipo_not_closing_today_produces_no_alert(self) -> None:
         alerts = build_alert_records(

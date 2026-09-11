@@ -5,7 +5,13 @@ from datetime import datetime
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
-from .errors import ConfigurationError, DataMatchError, SourceLayoutError, SourceUnavailableError
+from .completion import CompletionStore, completion_store_from_environment
+from .errors import (
+    ConfigurationError,
+    DataMatchError,
+    SourceLayoutError,
+    SourceUnavailableError,
+)
 from .http import fetch_text, send_telegram_message
 from .parsers import (
     CHITTORGARH,
@@ -14,7 +20,12 @@ from .parsers import (
     parse_ipo_watch,
     validate_chittorgarh_landing,
 )
-from .service import build_alert_records, format_alert, format_diagnostic
+from .service import (
+    build_alert_records,
+    format_alert,
+    format_diagnostic,
+    format_no_qualifying,
+)
 
 IPO_WATCH_URL = "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/"
 CHITTORGARH_URL = (
@@ -63,9 +74,16 @@ def _configuration() -> tuple[str, str]:
     return token, chat_id
 
 
-def run(now: datetime | None = None) -> int:
-    token, chat_id = _configuration()
+def run(
+    now: datetime | None = None,
+    completion_store: CompletionStore | None = None,
+) -> int:
     checked_at = (now or datetime.now(INDIA_TZ)).astimezone(INDIA_TZ)
+    store = completion_store or completion_store_from_environment()
+    if store.is_complete(checked_at.date()):
+        return 0
+
+    token, chat_id = _configuration()
     try:
         ipo_watch_body = fetch_text(IPO_WATCH_URL, IPO_WATCH)
         gmp_records = parse_ipo_watch(ipo_watch_body)
@@ -90,6 +108,10 @@ def run(now: datetime | None = None) -> int:
         send_telegram_message(token, chat_id, format_diagnostic(exc, checked_at))
         raise
 
-    for alert in alerts:
-        send_telegram_message(token, chat_id, format_alert(alert))
+    messages = [format_alert(alert) for alert in alerts]
+    if not messages:
+        messages.append(format_no_qualifying())
+    for message in messages:
+        send_telegram_message(token, chat_id, message)
+    store.mark_complete(checked_at.date())
     return len(alerts)
