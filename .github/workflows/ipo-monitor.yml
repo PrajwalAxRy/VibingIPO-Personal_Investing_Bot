@@ -2,12 +2,15 @@ name: VibingIPO-Personal_Investing_Bot
 
 on:
   schedule:
-    # 15:00 Asia/Kolkata is 09:30 UTC. India does not observe DST.
-    - cron: "30 9 * * 1-5"
+    # 14:30-15:20 Asia/Kolkata. India does not observe DST.
+    - cron: "0,10,20,30,40,50 9 * * 1-5"
+    # Final attempt at 15:30 Asia/Kolkata; no automatic attempts run later.
+    - cron: "0 10 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: vibingipo-personal-investing-bot
@@ -29,8 +32,26 @@ jobs:
       - name: Run deterministic tests
         run: python -m unittest discover -s tests -v
 
+      - name: Set India completion date
+        id: completion
+        env:
+          TZ: Asia/Kolkata
+        run: echo "day=$(date +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Check IPOs and notify Telegram
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m ipo_monitor
+
+      - name: Persist daily completion marker
+        if: ${{ success() && hashFiles('.vibingipo-completion/*.json') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vibingipo-daily-complete-${{ steps.completion.outputs.day }}
+          path: .vibingipo-completion/${{ steps.completion.outputs.day }}.json
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+          include-hidden-files: true
