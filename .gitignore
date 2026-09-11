@@ -26,6 +26,7 @@ scripts/windows/telegram-config.json
 # Codex/local generated output
 work/
 outputs/
+.vibingipo-completion/
 
 # Editor and OS files
 .idea/

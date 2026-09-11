@@ -29,3 +29,6 @@ class ConfigurationError(MonitorError):
 class TelegramError(MonitorError):
     pass
 
+
+class CompletionStoreError(MonitorError):
+    pass
