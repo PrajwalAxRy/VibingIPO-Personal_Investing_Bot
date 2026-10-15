@@ -16,15 +16,15 @@ IPO_WATCH = "IPO Watch"
 CHITTORGARH = "Chittorgarh"
 
 IPO_WATCH_HEADERS = (
-    "IPO Name",
-    "IPO GMP*",
+    "Company",
+    "GMP*",
     "Trend",
     "Price Band",
-    "Est. Listing",
+    "Est. Gain",
     "Date",
-    "Status",
-    "Last Updated",
 )
+
+_IPO_WATCH_STATUSES = ("Open", "Closed", "Upcoming")
 
 CHITTORGARH_COLUMNS = (
     "~id",
@@ -205,6 +205,23 @@ def _parse_gmp_percentage(value: str) -> Decimal:
         raise SourceLayoutError(IPO_WATCH, f"invalid GMP percentage {value!r}") from exc
 
 
+def _parse_company_and_status(value: str, row_number: int) -> tuple[str, str]:
+    # IPO Watch renders the status badge inside the Company cell. Depending on
+    # the surrounding markup, its visible text can be joined to the name with
+    # or without whitespace (for example, "Paras HealthcareUpcoming").
+    statuses = "|".join(_IPO_WATCH_STATUSES)
+    match = re.fullmatch(rf"(.+?)(?:\s*)({statuses})", value)
+    if not match:
+        raise SourceLayoutError(
+            IPO_WATCH,
+            f"row {row_number} Company does not end with a recognized status",
+        )
+    name = match.group(1).strip()
+    if not name:
+        raise SourceLayoutError(IPO_WATCH, f"row {row_number} has a blank IPO name")
+    return name, match.group(2)
+
+
 def parse_ipo_watch(body: str) -> list[GmpRecord]:
     ensure_not_blocked(IPO_WATCH, body)
     parser = _TableParser()
@@ -242,11 +259,8 @@ def parse_ipo_watch(body: str) -> list[GmpRecord]:
                     f"row {row_number} has {len(row)} cells; expected {len(IPO_WATCH_HEADERS)}",
                 )
             values = [cell.text for cell in row]
-            name, amount, _, _, estimate, date_range, status, _ = values
-            if not name:
-                raise SourceLayoutError(IPO_WATCH, f"row {row_number} has a blank IPO name")
-            if status not in {"Open", "Closed", "Upcoming"}:
-                raise SourceLayoutError(IPO_WATCH, f"unexpected status {status!r}")
+            company_and_status, amount, _, _, estimate, date_range = values
+            name, status = _parse_company_and_status(company_and_status, row_number)
             closing_day, closing_month = _parse_closing_day_month(date_range)
             records.append(
                 GmpRecord(

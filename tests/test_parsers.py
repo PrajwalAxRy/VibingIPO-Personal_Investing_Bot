@@ -23,6 +23,8 @@ class IpoWatchParserTests(unittest.TestCase):
         self.assertEqual("₹40", records[0].gmp_amount_text)
         self.assertEqual(Decimal("40.00"), records[0].gmp_percentage)
         self.assertEqual((11, 9), (records[0].closing_day, records[0].closing_month))
+        self.assertEqual("Open", records[0].status)
+        self.assertEqual("Beta Industries", records[1].name)
 
     def test_no_qualifying_ipos_includes_strict_threshold(self) -> None:
         records = parse_ipo_watch(fixture("ipowatch_no_qualifying.html"))
